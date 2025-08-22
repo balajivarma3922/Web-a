@@ -1,0 +1,176 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <title>Learn With Varma</title>
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <style>
+    body { font-family: 'Roboto', Arial, sans-serif; background: #e3f2fd; margin: 0; }
+    .card { max-width: 650px; margin: 40px auto; background: #fff; border-radius: 16px; box-shadow: 0 4px 20px #0002; padding: 32px 24px; }
+    h1 { color: #1976d2; text-align: center; font-size: 2.7rem; margin-bottom: 16px; text-shadow: 1px 2px #bbdefb; }
+    h2, h3 { color: #1976d2; margin-bottom: 8px; }
+    button { background: #1976d2; color: #fff; border: none; border-radius: 8px; font-weight: 700; font-size: 16px; padding: 10px 26px; margin: 10px 8px 10px 0; cursor: pointer; transition: background 0.2s; }
+    button:hover { background: #1565c0; }
+    input, textarea { border-radius: 7px; border: 1px solid #90caf9; padding: 9px; margin: 6px 0; font-size: 16px; width: 100%; }
+    label { font-weight: 600; }
+    .courses-bar { display: flex; flex-wrap: wrap; gap: 10px; margin-bottom: 15px; }
+    .btn-outlined { background: #e3f2fd; color: #1976d2; font-weight: 600; border: 1.5px solid #bbdefb; }
+    .btn-orange { background: #fb8c00; color: #fff !important; }
+    .sample-btn { background: #e3f2fd; color: #333; border-radius:8px; font-size: 15px; border:none; font-weight:600; padding:6px 20px; }
+    .active { background: #1976d2 !important; color: #fff !important; }
+    textarea { height: 115px; font-family: "Fira Mono", "Consolas", monospace; background: #f0f8ff; }
+    .console { background: #263238; color: #fff; border-radius: 7px; padding: 10px; margin-top: 7px; min-height: 30px; }
+    .footer { text-align: center; margin-top: 48px; color: #1976d2; font-weight: 600; }
+    .welcome { background: #e3f2fd; border-radius: 8px; padding: 13px 18px; margin-bottom: 22px;}
+    .note { color: #fb8c00; font-size:0.96em; margin-top:6px;}
+    @media (max-width:700px){.card{max-width:98vw;padding:20px 5vw;} h1{font-size:2rem;} }
+  </style>
+</head>
+<body>
+  <div class="card" id="mainCard">
+    <h1>Learn With Varma</h1>
+    <div id="loginSection">
+      <h2>Sign Up To Explore</h2>
+      <label>Name <input type="text" id="nameInput" required></label>
+      <label>Phone Number <input type="tel" id="phoneInput" required></label>
+      <button onclick="sendOtp()" id="sendOtpBtn">Send OTP</button>
+      <div id="otpSection" style="display:none;">
+        <label>OTP <input type="text" id="otpInput"></label>
+        <button onclick="verifyOtp()">Verify OTP</button>
+      </div>
+      <div id="loginMsg" style="color:#d32f2f; font-weight:600; margin-top:6px;"></div>
+    </div>
+    <div id="coursesSection" style="display:none;">
+      <div class="welcome">
+        <h3>Welcome, <span id="userName"></span>!</h3>
+        <div>Browse programming courses, experiment and run JavaScript samples interactively below.</div>
+      </div>
+      <h2>Courses</h2>
+      <div class="courses-bar" id="coursesBar"></div>
+      <div id="courseContent"></div>
+    </div>
+  </div>
+  <div class="footer">© Learn With Varma 2025</div>
+
+  <script>
+    // Course data
+    const courses = [
+      { name: "JavaScript Basics", codes: [
+          { title: "Hello World", code: `console.log("Hello World");` },
+          { title: "Variables", code: `let x = 5;\nconsole.log(x);` },
+          { title: "For Loop", code: `for(let i=0;i<5;i++){console.log(i);}` }
+        ] },
+      { name: "Python Fundamentals", codes: [
+          { title: "Print Statement", code: `print("Hello World")` },
+          { title: "If Statement", code: `x = 10\nif x > 5:\n  print("X is big!")` }
+        ] },
+      { name: "C++ Advanced", codes: [
+          { title: "Hello World", code: `#include<iostream>\nint main(){ std::cout<<"Hello World"; return 0; }` },
+          { title: "For Loop", code: `for(int i=0;i<5;i++){\n  std::cout<<i<<std::endl;\n}` }
+        ] }
+    ];
+
+    let state = {
+      otpSent: false,
+      verified: false,
+      otp: "",
+      user: { name: "", phone: "" },
+      courseIdx: 0,
+      codeIdx: 0,
+      jsOutput: ""
+    };
+
+    function sendOtp(){
+      const name = document.getElementById('nameInput').value.trim();
+      const phone = document.getElementById('phoneInput').value.trim();
+      if(!name || !phone){
+        document.getElementById('loginMsg').innerText = "Please fill in Name and Phone!";
+        return;
+      }
+      state.user.name = name;
+      state.user.phone = phone;
+      state.otp = "123456"; // demo OTP, replace with SMS backend for production
+      document.getElementById('loginMsg').innerText = "";
+      document.getElementById('sendOtpBtn').style.display = "none";
+      document.getElementById('otpSection').style.display = "";
+      alert("Demo: OTP sent to " + phone + " is 123456");
+      state.otpSent = true;
+    }
+
+    function verifyOtp(){
+      const otpInput = document.getElementById('otpInput').value.trim();
+      if(otpInput === state.otp){
+        state.verified = true;
+        document.getElementById('loginSection').style.display = "none";
+        document.getElementById('coursesSection').style.display = "";
+        document.getElementById('userName').innerText = state.user.name;
+        renderCourses();
+      }else{
+        document.getElementById('loginMsg').innerText = "Incorrect OTP. Please check and try again.";
+      }
+    }
+
+    function renderCourses(){
+      // Navigation
+      const bar = document.getElementById('coursesBar');
+      bar.innerHTML = "";
+      courses.forEach((c,i)=>{
+        const btn = document.createElement('button');
+        btn.textContent = c.name;
+        btn.className = "btn-outlined"+(state.courseIdx===i ? " active":"");
+        btn.onclick = ()=>{ state.courseIdx = i; state.codeIdx=0; renderCourses(); }
+        bar.appendChild(btn);
+      });
+
+      // Contents
+      const course = courses[state.courseIdx];
+      let html = `<div><h3>${course.name}</h3>`;
+      html += `<div style="margin-bottom:12px;">`;
+      course.codes.forEach((x,idx)=>{
+        html += `<button class="sample-btn${state.codeIdx===idx?" btn-orange":""}" onclick="selectSample(${idx})">${x.title}</button>`;
+      });
+      html += `</div>`;
+      html += `<label>Sample Code:<br>`;
+      html += `<textarea id="codeArea" oninput="clearOutput()">${course.codes[state.codeIdx].code}</textarea></label>`;
+
+      if(course.name.includes("JavaScript")){
+        html += `<br><button onclick="runJS()">Run In JS Console</button>`;
+      }
+      html += `<div style="margin-top:14px;"><strong>Output Console:</strong>`;
+      html += `<div class="console" id="outputConsole">${state.jsOutput}</div>`;
+      if(course.name.includes("Python")||course.name.includes("C++"))
+        html += `<div class="note">Code execution for Python/C++ requires online runner backend.</div>`;
+      html += `</div></div>`;
+      document.getElementById('courseContent').innerHTML = html;
+    }
+
+    function selectSample(idx){
+      state.codeIdx = idx;
+      state.jsOutput = "";
+      renderCourses();
+    }
+    function clearOutput(){
+      state.jsOutput = "";
+      document.getElementById("outputConsole").innerText = "";
+    }
+    function runJS(){
+      // Get code from textarea, attempt to run
+      const code = document.getElementById("codeArea").value;
+      try{
+        let log = "";
+        const origConsole = window.console.log;
+        window.console.log = function(...args){
+          log += args.map(x=>typeof x=="object"?JSON.stringify(x):x).join(" ") + "\n";
+        };
+        let res = eval(code);
+        window.console.log = origConsole;
+        document.getElementById("outputConsole").innerText = log.trim() || (res===undefined?"":res);
+        state.jsOutput = log.trim() || (res===undefined?"":res);
+      }catch(e){
+        document.getElementById("outputConsole").innerText = "Error: " + e.message;
+        state.jsOutput = "Error: " + e.message;
+      }
+    }
+  </script>
+</body>
+</html>
